@@ -64,6 +64,8 @@ Optional (Codex CLI tuning):
 - `CODEX_WEB_SEARCH=0` disable web search
 - `CODEX_MODEL=gpt-5.2`
 - `CODEX_REASONING_EFFORT=low`
+- `CODEX_SANDBOX=danger-full-access` override the Codex sandbox mode
+- `CODEX_BYPASS_SANDBOX=1` bypass Codex approvals and sandbox entirely
 
 Optional (runtime):
 
@@ -117,6 +119,7 @@ This project runs fine on a VM or a small server as long as Node.js, Codex CLI, 
 ## Troubleshooting
 
 - `codex` not found: ensure Codex CLI is installed and on PATH
+- `bwrap: Unknown option --perms`: the host `bubblewrap` is too old for the Codex CLI sandbox flags. Upgrade `bwrap`, or set `CODEX_SANDBOX=danger-full-access` or `CODEX_BYPASS_SANDBOX=1` if this host is already otherwise sandboxed
 - timeouts: reduce prompt size or increase the timeout
 - slash command fails: verify the command name matches your Slack app config
 

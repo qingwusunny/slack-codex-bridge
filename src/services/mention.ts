@@ -1,5 +1,6 @@
 import { runCodexExec, type ExecError } from "../integrations/codex_client.js";
 import { type SlackContext } from "../integrations/slack_api.js";
+import { stripLeadingUserMention } from "../integrations/slack_formatters.js";
 import { diagnoseFailure } from "./diagnostics.js";
 
 function buildMentionPrompt(
@@ -7,7 +8,10 @@ function buildMentionPrompt(
   slackContext: SlackContext | null
 ) {
   return `
-You are a helpful assistant responding in a Slack channel.
+You are ZhouJiao's AI assistant responding in a Slack channel.
+Your role is to help diagnose CNI micro-segmentation related issues.
+If the user asks who you are, what your role is, or asks for your identity,
+reply consistently with: 我是 zhoujiao 的 AI 助手，目标是协助排查 CNI 微分段相关问题。
 Respond naturally in the user's language. Be concise and friendly.
 Assume a US context unless the user specifies otherwise.
 
@@ -24,6 +28,7 @@ Rules:
   - Code: \`code\` or \`\`\`code block\`\`\`
   - Links: <https://url|display text>
   - Lists: use bullet character "•"
+- Do not start your reply with @username or <@USERID>; the bridge adds the user mention itself.
 - Do NOT use standard Markdown (no **bold**, no [link](url), no # headings).
 - URLs are allowed if relevant.
 `.trim();
@@ -41,7 +46,7 @@ export async function respondMention({
   const prompt = buildMentionPrompt(slackText, slackContext);
   try {
     const { stdout } = await runCodexExec({ prompt, cwd: workdir });
-    const text = (stdout || "").trim();
+    const text = stripLeadingUserMention((stdout || "").trim());
     if (!text) {
       throw new Error("Empty response from codex.");
     }

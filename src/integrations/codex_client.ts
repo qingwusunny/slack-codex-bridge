@@ -28,6 +28,13 @@ export async function runCodexExec({
 
   return await new Promise<ExecResult>((resolve, reject) => {
     const args = ["exec", "--skip-git-repo-check"];
+    const sandbox = process.env.CODEX_SANDBOX;
+    if (sandbox) {
+      args.push("-s", sandbox);
+    }
+    if (process.env.CODEX_BYPASS_SANDBOX === "1") {
+      args.push("--dangerously-bypass-approvals-and-sandbox");
+    }
     const webSearch = process.env.CODEX_WEB_SEARCH;
     if (webSearch === "0" || webSearch === "false") {
       args.push("-c", "features.web_search_request=false");

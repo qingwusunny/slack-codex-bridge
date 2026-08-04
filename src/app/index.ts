@@ -43,7 +43,7 @@ app.command("/hangout", async ({ command, ack, say }) => {
   await say(result.text);
 });
 
-app.event("app_mention", async ({ event, say }) => {
+app.event("app_mention", async ({ event, say, client }) => {
   if (event.bot_id) return;
 
   const cleaned = truncateInput(stripBotMention(event.text));
@@ -54,6 +54,12 @@ app.event("app_mention", async ({ event, say }) => {
     });
     return;
   }
+
+  const threadTs = event.thread_ts || event.ts;
+  const progress = await say({
+    text: `<@${event.user}> Working on it...`,
+    thread_ts: threadTs,
+  });
 
   const slackContext = await buildSlackContext({
     token: process.env.SLACK_BOT_TOKEN,
@@ -68,9 +74,19 @@ app.event("app_mention", async ({ event, say }) => {
     slackContext,
   });
 
+  const finalText = `<@${event.user}> ${result.text}`;
+  if (progress.ts) {
+    await client.chat.update({
+      channel: event.channel,
+      ts: progress.ts,
+      text: finalText,
+    });
+    return;
+  }
+
   await say({
-    text: `<@${event.user}> ${result.text}`,
-    thread_ts: event.thread_ts || event.ts,
+    text: finalText,
+    thread_ts: threadTs,
   });
 });
 

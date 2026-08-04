@@ -2,6 +2,9 @@ import { type ExecError } from "../integrations/codex_client.js";
 
 export function diagnoseFailure(err: ExecError): string {
   const msg = `${err?.message ?? ""}\n${err?.stderr ?? ""}`.toLowerCase();
+  if (msg.includes("bwrap: unknown option --perms")) {
+    return "Codex sandbox failed because the host bubblewrap is too old for the CLI's sandbox flags. Upgrade `bwrap`, or run Codex with `CODEX_SANDBOX=danger-full-access` / `CODEX_BYPASS_SANDBOX=1` if that is acceptable on this host.";
+  }
   if (msg.includes("enoent") || msg.includes("spawn codex")) {
     return "Codex CLI not found. Make sure `codex` is installed and on PATH.";
   }

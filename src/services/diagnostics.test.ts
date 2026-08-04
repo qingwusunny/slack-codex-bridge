@@ -24,6 +24,11 @@ describe("diagnoseFailure", () => {
     expect(diagnoseFailure(err)).toContain("timed out");
   });
 
+  it("detects old bubblewrap sandbox failures", () => {
+    const err = makeExecError("error", "bwrap: Unknown option --perms");
+    expect(diagnoseFailure(err)).toContain("bubblewrap is too old");
+  });
+
   it("returns generic message for unknown errors", () => {
     const err = makeExecError("something went wrong");
     expect(diagnoseFailure(err)).toContain("Codex execution failed");
